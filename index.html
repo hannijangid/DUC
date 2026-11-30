@@ -5,6 +5,64 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>VibeCut AI & Video Editing Studio</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+   /* CENTER-FOCUS HORIZONTAL VIDEO CAROUSEL */
+        .carousel-section { max-width: 1120px; margin: 0 auto; padding: 38px 0 10px; overflow: hidden; }
+        .carousel-header { padding: 0 16px; }
+        .video-carousel {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            gap: 16px;
+            padding: 15px 22%; /* साइड वाले वीडियो को आधा दिखाने के लिए पैडिंग */
+            scrollbar-width: none;
+        }
+        .video-carousel::-webkit-scrollbar { display: none; }
+        
+        .carousel-item {
+            flex: 0 0 100%;
+            scroll-snap-align: center;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #0a0f1c;
+            border: 2px solid #1e293b;
+            transform: scale(0.86);
+            opacity: 0.45;
+            transition: all 0.35s ease;
+            position: relative;
+        }
+        .carousel-item.active-slide {
+            transform: scale(1);
+            opacity: 1;
+            border-color: #38bdf8;
+            box-shadow: 0 15px 35px rgba(56, 189, 248, 0.3);
+        }
+        .carousel-item video {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+            background: #000;
+        }
+        .carousel-caption {
+            padding: 10px 14px;
+            background: #0f172a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .sound-status {
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+        @media (min-width: 768px) {
+            .video-carousel { padding: 20px 28%; } /* लैपटॉप पर साइड के वीडियो और साफ़ दिखेंगे */
+        }
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-user-select: none; user-select: none; }
         h1, h2, h3, .brand-title, .total-amount, .trust-num { font-family: 'Outfit', sans-serif; }
@@ -198,7 +256,64 @@
     </div>
 
     <!-- 1. FEATURED 16:9 VIDEO + 7 VERTICAL REELS (AUTOPLAY MUTED -> TAP TO OPEN WITH SOUND) -->
-    <div class="container">
+    <div class="container"> 
+        <!-- NEW 5-VIDEO CENTER-FOCUS HORIZONTAL CAROUSEL -->
+    <div class="carousel-section">
+        <div class="carousel-header">
+            <h2 class="section-title">🔥 Featured Showreel (Swipe Left / Right)</h2>
+            <p class="section-desc">स्क्रॉल करें — बीच वाले वीडियो की आवाज़ अपने आप चालू हो जाएगी</p>
+            <div style="text-align:center; margin-bottom:10px;">
+                <button id="enableAudioBtn" class="btn btn-call" style="padding:8px 16px; font-size:12px;" onclick="unlockCarouselAudio()">🔊 Tap Once to Enable Auto-Sound</button>
+            </div>
+        </div>
+
+        <div class="video-carousel" id="topVideoCarousel">
+            <!-- CAROUSEL VIDEO 1 -->
+            <div class="carousel-item active-slide">
+                <video src="slide1.mp4" autoplay loop muted playsinline></video>
+                <div class="carousel-caption">
+                    <span>🎬 Showreel #1</span>
+                    <span class="sound-status">🔇 Muted</span>
+                </div>
+            </div>
+
+            <!-- CAROUSEL VIDEO 2 -->
+            <div class="carousel-item">
+                <video src="slide2.mp4" autoplay loop muted playsinline></video>
+                <div class="carousel-caption">
+                    <span>🎬 Showreel #2</span>
+                    <span class="sound-status">🔇 Muted</span>
+                </div>
+            </div>
+
+            <!-- CAROUSEL VIDEO 3 -->
+            <div class="carousel-item">
+                <video src="slide3.mp4" autoplay loop muted playsinline></video>
+                <div class="carousel-caption">
+                    <span>🎬 Showreel #3</span>
+                    <span class="sound-status">🔇 Muted</span>
+                </div>
+            </div>
+
+            <!-- CAROUSEL VIDEO 4 -->
+            <div class="carousel-item">
+                <video src="slide4.mp4" autoplay loop muted playsinline></video>
+                <div class="carousel-caption">
+                    <span>🎬 Showreel #4</span>
+                    <span class="sound-status">🔇 Muted</span>
+                </div>
+            </div>
+
+            <!-- CAROUSEL VIDEO 5 -->
+            <div class="carousel-item">
+                <video src="slide5.mp4" autoplay loop muted playsinline></video>
+                <div class="carousel-caption">
+                    <span>🎬 Showreel #5</span>
+                    <span class="sound-status">🔇 Muted</span>
+                </div>
+            </div>
+        </div>
+    </div>
         <h2 class="section-title">Client Raw Clips Transformation (16:9)</h2>
         <p class="section-desc">Video par click karein — yeh screen par upar uth kar full sound ke saath chalega</p>
         
@@ -664,7 +779,61 @@
             if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) || (e.ctrlKey && e.key === 'u')) {
                 e.preventDefault();
             }
-        });
+        }); 
+        // CENTER-FOCUS CAROUSEL AUTO-SOUND & SCROLL LOGIC
+        let audioUnlocked = false;
+        const carousel = document.getElementById('topVideoCarousel');
+        const slides = document.querySelectorAll('.carousel-item');
+
+        function unlockCarouselAudio() {
+            audioUnlocked = true;
+            document.getElementById('enableAudioBtn').style.display = 'none';
+            updateCenterVideo();
+        }
+
+        function updateCenterVideo() {
+            if (!carousel) return;
+            const carouselCenter = carousel.getBoundingClientRect().left + carousel.offsetWidth / 2;
+
+            slides.forEach(slide => {
+                const rect = slide.getBoundingClientRect();
+                const slideCenter = rect.left + rect.width / 2;
+                const distance = Math.abs(carouselCenter - slideCenter);
+                const video = slide.querySelector('video');
+                const badge = slide.querySelector('.sound-status');
+
+                // जो वीडियो स्क्रीन के बिल्कुल बीच में है
+                if (distance < rect.width * 0.4) {
+                    slide.classList.add('active-slide');
+                    video.play();
+                    if (audioUnlocked) {
+                        video.muted = false;
+                        badge.innerText = "🔊 Sound ON";
+                    } else {
+                        video.muted = true;
+                        badge.innerText = "🔇 Tap Above for Sound";
+                    }
+                } else {
+                    // साइड वाले वीडियो म्यूट और छोटे रहेंगे
+                    slide.classList.remove('active-slide');
+                    video.muted = true;
+                    badge.innerText = "🔇 Muted";
+                }
+            });
+        }
+
+        if (carousel) {
+            carousel.addEventListener('scroll', () => {
+                window.requestAnimationFrame(updateCenterVideo);
+            });
+            // पेज लोड होने पर दूसरे वीडियो को थोड़ा स्क्रॉल करके दिखाएं ताकि दोनों साइड आधे वीडियो दिखें
+            window.addEventListener('load', () => {
+                if (slides.length > 1) {
+                    carousel.scrollLeft = slides[1].offsetLeft - (carousel.offsetWidth - slides[1].offsetWidth) / 2;
+                }
+                updateCenterVideo();
+            });
+        }
     </script>
 </body>
 </html>
