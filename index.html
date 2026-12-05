@@ -11,7 +11,7 @@
         input, textarea { -webkit-user-select: text; user-select: text; }
         body { background-color: #050811; color: #f8fafc; line-height: 1.5; padding-bottom: 85px; overflow-x: hidden; }
 
-        /* 1. HERO SECTION (CLEAN - NO TOP BUTTONS) */
+        /* 1. HERO SECTION */
         header { position: relative; text-align: center; padding: 50px 18px 40px; background: radial-gradient(circle at top, #172554 0%, #050811 78%); border-bottom: 1px solid rgba(56, 189, 248, 0.25); overflow: hidden; }
         .ai-3d-stage { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
         .ai-orb { position: absolute; border-radius: 22px; background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(168,85,247,0.15)); border: 1px solid rgba(56,189,248,0.35); backdrop-filter: blur(4px); transition: transform 0.12s ease-out; display: flex; align-items: center; justify-content: center; font-size: 20px; }
@@ -44,16 +44,61 @@
         /* COMMON CONTAINER & CARDS */
         .container { max-width: 1120px; margin: 0 auto; padding: 36px 16px 8px; }
         .section-title { font-size: 23px; margin-bottom: 5px; text-align: center; font-weight: 800; }
-        .section-desc { text-align: center; color: #94a3b8; margin-bottom: 20px; font-size: 13px; }
+        .section-desc { text-align: center; color: #94a3b8; margin-bottom: 18px; font-size: 13px; }
         .card-3d { background: linear-gradient(145deg, #111827, #0a0f1c); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); transition: 0.25s; }
         .btn { padding: 12px 20px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; transition: 0.25s; }
         .btn-call { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #050811; }
         .btn-whatsapp { background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; }
 
-        /* 2. SINGLE 16:9 HORIZONTAL CAROUSEL BOX (6 VIDEOS INSIDE) */
+        /* 2A. TOP 16:9 LANDSCAPE CAROUSEL (3 VIDEOS) */
         .carousel-wrapper { max-width: 100%; margin: 36px auto 8px; overflow: hidden; }
-        .sound-control-bar { text-align: center; margin-bottom: 12px; }
-        .video-carousel {
+        .sound-control-bar { text-align: center; margin-bottom: 14px; }
+        
+        .video-carousel-16x9 {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            gap: 12px;
+            padding: 10px 10%;
+            scrollbar-width: none;
+        }
+        .video-carousel-16x9::-webkit-scrollbar { display: none; }
+        
+        .slide-16x9 {
+            flex: 0 0 88%;
+            max-width: 680px;
+            scroll-snap-align: center;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #0a0f1c;
+            border: 2px solid #1e293b;
+            transform: scale(0.9);
+            opacity: 0.45;
+            transition: all 0.3s ease;
+        }
+        .slide-16x9.active-slide {
+            transform: scale(1);
+            opacity: 1;
+            border-color: #38bdf8;
+            box-shadow: 0 12px 30px rgba(56, 189, 248, 0.28);
+        }
+        .slide-16x9 video {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            display: block;
+            background: #000;
+        }
+        @media (min-width: 768px) {
+            .video-carousel-16x9 { padding: 12px 24%; }
+            .slide-16x9 { flex: 0 0 65%; }
+        }
+
+        /* 2B. SECOND 9:16 VERTICAL CAROUSEL (4 VIDEOS WITH NUMBERS 1, 2, 3, 4 ONLY) */
+        .video-carousel-9x16 {
             display: flex;
             flex-direction: row;
             flex-wrap: nowrap;
@@ -61,13 +106,15 @@
             scroll-snap-type: x mandatory;
             scroll-behavior: smooth;
             gap: 14px;
-            padding: 10px 18%;
+            padding: 10px 26%;
             scrollbar-width: none;
+            margin-top: 10px;
         }
-        .video-carousel::-webkit-scrollbar { display: none; }
-        .carousel-slide {
-            flex: 0 0 100%;
-            width: 100%;
+        .video-carousel-9x16::-webkit-scrollbar { display: none; }
+        
+        .slide-9x16 {
+            flex: 0 0 215px;
+            width: 215px;
             scroll-snap-align: center;
             border-radius: 16px;
             overflow: hidden;
@@ -77,38 +124,36 @@
             opacity: 0.45;
             transition: all 0.3s ease;
         }
-        .carousel-slide.active-slide {
+        .slide-9x16.active-slide {
             transform: scale(1);
             opacity: 1;
             border-color: #38bdf8;
-            box-shadow: 0 12px 30px rgba(56, 189, 248, 0.28);
+            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.28);
         }
-        .carousel-slide video {
+        .slide-9x16 video {
             width: 100%;
-            aspect-ratio: 16/9;
+            aspect-ratio: 9 / 16;
+            height: 350px;
             object-fit: cover;
             display: block;
             background: #000;
         }
-        /* 9:16 VERTICAL SLIDES INSIDE CAROUSEL */
-        .carousel-slide.vertical-slide {
-            flex: 0 0 230px;
-            max-width: 230px;
+        .num-caption {
+            padding: 8px;
+            background: #0f172a;
+            font-size: 15px;
+            font-weight: 800;
+            color: #38bdf8;
+            text-align: center;
         }
-        .carousel-slide.vertical-slide video {
-            aspect-ratio: 9/16;
-            height: 360px;
-            object-fit: cover;
-        }
-        .slide-title { padding: 10px 14px; background: #0f172a; font-size: 13px; font-weight: 700; color: #f8fafc; text-align: center; }
         @media (min-width: 768px) {
-            .video-carousel { padding: 12px 26%; }
+            .video-carousel-9x16 { padding: 12px 38%; }
         }
 
-        /* 3. VERTICAL 9:16 PORTFOLIO GRID (7 VIDEOS) */
+        /* 3. VERTICAL 9:16 PORTFOLIO GRID (7 VIDEOS - TAP TO POPUP) */
         .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
-        .video-card { padding: 8px; text-align: center; cursor: pointer; }
-        .video-card video { width: 100%; height: 225px; object-fit: cover; border-radius: 10px; background: #000; display: block; border: 1px solid #1e293b; }
+        .video-card { padding: 8px; text-align: center; cursor: pointer; position: relative; }
+        .video-card video { width: 100%; height: 225px; object-fit: cover; border-radius: 10px; background: #000; display: block; border: 1px solid #1e293b; pointer-events: none; }
         .video-tag { margin-top: 8px; font-weight: 700; font-size: 13px; color: #f8fafc; }
         .video-sub { font-size: 11px; color: #38bdf8; margin-top: 2px; line-height: 1.35; }
 
@@ -127,8 +172,8 @@
         .avatar-role { font-size: 11px; color: #38bdf8; }
 
         /* POPUP MODAL (FOR VERTICAL VIDEOS & ZOOMED AVATARS) */
-        .popup-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(3, 6, 14, 0.88); backdrop-filter: blur(8px); z-index: 999; display: none; align-items: center; justify-content: center; padding: 22px; }
-        .popup-box { position: relative; background: #0f172a; border: 2px solid #38bdf8; border-radius: 18px; padding: 14px; max-width: 400px; width: 100%; box-shadow: 0 25px 60px rgba(0,0,0,0.9); text-align: center; }
+        .popup-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(3, 6, 14, 0.9); backdrop-filter: blur(8px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 22px; }
+        .popup-box { position: relative; background: #0f172a; border: 2px solid #38bdf8; border-radius: 18px; padding: 14px; max-width: 390px; width: 100%; box-shadow: 0 25px 60px rgba(0,0,0,0.9); text-align: center; }
         .popup-back-btn { position: absolute; top: 12px; left: 12px; z-index: 10; background: rgba(15, 23, 42, 0.92); color: #fff; border: 1px solid #38bdf8; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
         .popup-box video { width: 100%; max-height: 66vh; border-radius: 12px; background: #000; display: block; }
         .popup-box img { width: 100%; max-height: 64vh; object-fit: contain; border-radius: 12px; background: #050811; display: block; }
@@ -228,7 +273,7 @@
         </div>
     </div>
 
-    <!-- 2. SINGLE 16:9 HORIZONTAL CAROUSEL BOX (6 LANDSCAPE VIDEOS) -->
+    <!-- 2A. TOP 16:9 WIDESCREEN CAROUSEL (3 VIDEOS) -->
     <div class="carousel-wrapper">
         <div style="padding: 0 16px;">
             <h2 class="section-title">Featured Widescreen Showreel (16:9)</h2>
@@ -238,46 +283,47 @@
             </div>
         </div>
 
-        <div class="video-carousel" id="topVideoCarousel">
-            <!-- VIDEO 1 OF 6 -->
-            <div class="carousel-slide active-slide">
+        <div class="video-carousel-16x9" id="carousel16x9">
+            <!-- 16:9 VIDEO 1 -->
+            <div class="slide-16x9 active-slide">
                 <video src="featured16x9.mp4" autoplay loop muted playsinline></video>
-                <div class="slide-title">1. Client Raw Clips to Commercial Edit</div>
             </div>
-
-            <!-- VIDEO 2 OF 6 (9:16 VERTICAL) -->
-            <div class="carousel-slide vertical-slide">
-                <video src="slide1.mp4" autoplay loop muted playsinline></video>
-                <div class="slide-title">2. AI UGC Vertical Reel #1</div>
-            </div>
-
-            <!-- VIDEO 3 OF 6 (9:16 VERTICAL) -->
-            <div class="carousel-slide vertical-slide">
-                <video src="slide2.mp4" autoplay loop muted playsinline></video>
-                <div class="slide-title">3. AI UGC Vertical Reel #2</div>
-            </div>
-
-            <!-- VIDEO 4 OF 6 (9:16 VERTICAL) -->
-            <div class="carousel-slide vertical-slide">
-                <video src="slide3.mp4" autoplay loop muted playsinline></video>
-                <div class="slide-title">4. AI UGC Vertical Reel #3</div>
-            </div>
-
-            <!-- VIDEO 5 OF 6 -->
-            <div class="carousel-slide">
+            <!-- 16:9 VIDEO 2 -->
+            <div class="slide-16x9">
                 <video src="slide4.mp4" autoplay loop muted playsinline></video>
-                <div class="slide-title">5. AI Product Ad Campaign</div>
             </div>
-
-            <!-- VIDEO 6 OF 6 -->
-            <div class="carousel-slide">
+            <!-- 16:9 VIDEO 3 -->
+            <div class="slide-16x9">
                 <video src="slide5.mp4" autoplay loop muted playsinline></video>
-                <div class="slide-title">6. Cinematic Brand Story Edit</div>
+            </div>
+        </div>
+
+        <!-- 2B. SECOND 9:16 VERTICAL CAROUSEL (4 VIDEOS - NUMBERS 1, 2, 3, 4 ONLY) -->
+        <div class="video-carousel-9x16" id="carousel9x16">
+            <!-- 9:16 VIDEO 1 -->
+            <div class="slide-9x16 active-slide">
+                <video src="slide1.mp4" autoplay loop muted playsinline></video>
+                <div class="num-caption">1</div>
+            </div>
+            <!-- 9:16 VIDEO 2 -->
+            <div class="slide-9x16">
+                <video src="slide2.mp4" autoplay loop muted playsinline></video>
+                <div class="num-caption">2</div>
+            </div>
+            <!-- 9:16 VIDEO 3 -->
+            <div class="slide-9x16">
+                <video src="slide3.mp4" autoplay loop muted playsinline></video>
+                <div class="num-caption">3</div>
+            </div>
+            <!-- 9:16 VIDEO 4 -->
+            <div class="slide-9x16">
+                <video src="video1.mp4" autoplay loop muted playsinline></video>
+                <div class="num-caption">4</div>
             </div>
         </div>
     </div>
 
-    <!-- 3. 9:16 VERTICAL PORTFOLIO REELS (7 VIDEOS) -->
+    <!-- 3. VERTICAL REELS PORTFOLIO (7 VIDEOS - TAP TO POPUP WITH SOUND) -->
     <div class="container">
         <h2 class="section-title">Vertical Reels Portfolio (9:16)</h2>
         <p class="section-desc">Tap any reel to expand with full sound and playback controls</p>
@@ -311,21 +357,21 @@
                 <div class="video-sub">Clean transitions, captions & dynamic B-rolls</div>
             </div>
 
-            <!-- VIDEO 5 (UPDATED AI UGC) -->
+            <!-- VIDEO 5 -->
             <div class="video-card card-3d" onclick="openVideoModal('video5.mp4', 'AI UGC Spokesperson Ad')">
                 <video src="video5.mp4" autoplay loop muted playsinline></video>
                 <div class="video-tag">AI UGC Spokesperson</div>
                 <div class="video-sub">Engaging AI presenter ad for social media growth</div>
             </div>
 
-            <!-- VIDEO 6 (UPDATED AI UGC) -->
+            <!-- VIDEO 6 -->
             <div class="video-card card-3d" onclick="openVideoModal('video6.mp4', 'AI UGC Brand Promotion')">
                 <video src="video6.mp4" autoplay loop muted playsinline></video>
                 <div class="video-tag">AI UGC Brand Ad</div>
                 <div class="video-sub">Scroll-stopping hook & natural AI voiceover</div>
             </div>
 
-            <!-- VIDEO 7 (UPDATED AI UGC) -->
+            <!-- VIDEO 7 -->
             <div class="video-card card-3d" onclick="openVideoModal('video7.mp4', 'AI UGC Conversion Reel')">
                 <video src="video7.mp4" autoplay loop muted playsinline></video>
                 <div class="video-tag">AI UGC Conversion Ad</div>
@@ -373,7 +419,7 @@
         </div>
     </div>
 
-    <!-- 5. MONTHLY SPECIAL OFFER PACKAGES (UPDATED PRICING) -->
+    <!-- 5. MONTHLY SPECIAL OFFER PACKAGES -->
     <div class="container">
         <h2 class="section-title">Monthly Special Offer Plans</h2>
         <p class="section-desc">Discounted monthly packages for consistent brand growth</p>
@@ -532,9 +578,11 @@
         let selectedStars = 5;
         let audioUnlocked = false;
 
-// 1. CENTER-FOCUS CAROUSEL LOGIC (WITH SOUND ON/OFF TOGGLE & AUTO-MUTE)
-        const carousel = document.getElementById('topVideoCarousel');
-        const slides = document.querySelectorAll('.carousel-slide');
+        // 1. DUAL CAROUSELS (16:9 AND 9:16) CENTER-FOCUS + AUTO-MUTE ON VERTICAL SCROLL
+        const c16 = document.getElementById('carousel16x9');
+        const slides16 = document.querySelectorAll('.slide-16x9');
+        const c9 = document.getElementById('carousel9x16');
+        const slides9 = document.querySelectorAll('.slide-9x16');
 
         function toggleCarouselAudio() {
             audioUnlocked = !audioUnlocked;
@@ -548,25 +596,27 @@
                 btn.style.background = "linear-gradient(135deg, #38bdf8, #0284c7)";
                 btn.style.color = "#050811";
             }
-            updateCenterVideo();
+            updateAllCarousels();
         }
 
-        function updateCenterVideo() {
-            if (!carousel) return;
-            const cRect = carousel.getBoundingClientRect();
-            const isCarouselVisible = (cRect.bottom > 50 && cRect.top < window.innerHeight - 50);
-            const carouselCenter = cRect.left + carousel.offsetWidth / 2;
+        function processCarousel(container, slideList) {
+            if (!container) return;
+            const cRect = container.getBoundingClientRect();
+            // Check if this specific carousel is currently visible in the viewport
+            const isVisible = (cRect.bottom > 80 && cRect.top < window.innerHeight - 80);
+            const centerLine = cRect.left + container.offsetWidth / 2;
 
-            slides.forEach(slide => {
+            slideList.forEach(slide => {
                 const rect = slide.getBoundingClientRect();
                 const slideCenter = rect.left + rect.width / 2;
-                const distance = Math.abs(carouselCenter - slideCenter);
+                const dist = Math.abs(centerLine - slideCenter);
                 const video = slide.querySelector('video');
 
-                if (distance < rect.width * 0.45 && isCarouselVisible) {
+                video.play().catch(() => {});
+
+                if (dist < rect.width * 0.45) {
                     slide.classList.add('active-slide');
-                    video.play().catch(() => {});
-                    video.muted = !audioUnlocked;
+                    video.muted = !(audioUnlocked && isVisible);
                 } else {
                     slide.classList.remove('active-slide');
                     video.muted = true;
@@ -574,28 +624,28 @@
             });
         }
 
-        if (carousel) {
-            carousel.addEventListener('scroll', () => {
-                window.requestAnimationFrame(updateCenterVideo);
-            });
-            window.addEventListener('scroll', () => {
-                window.requestAnimationFrame(updateCenterVideo);
-            });
-            window.addEventListener('load', () => {
-                updateCenterVideo();
-            });
-        }
-                if (slides.length > 1) {
-                    carousel.scrollLeft = slides[1].offsetLeft - (carousel.offsetWidth - slides[1].offsetWidth) / 2;
-                }
-                updateCenterVideo();
-            });
+        function updateAllCarousels() {
+            processCarousel(c16, slides16);
+            processCarousel(c9, slides9);
         }
 
-        // 2. VERTICAL VIDEO MODAL WITH SOUND
+        if (c16) c16.addEventListener('scroll', () => window.requestAnimationFrame(updateAllCarousels));
+        if (c9) c9.addEventListener('scroll', () => window.requestAnimationFrame(updateAllCarousels));
+        window.addEventListener('scroll', () => window.requestAnimationFrame(updateAllCarousels));
+        window.addEventListener('load', () => {
+            if (slides16.length > 1) {
+                c16.scrollLeft = slides16[1].offsetLeft - (c16.offsetWidth - slides16[1].offsetWidth) / 2;
+            }
+            if (slides9.length > 1) {
+                c9.scrollLeft = slides9[1].offsetLeft - (c9.offsetWidth - slides9[1].offsetWidth) / 2;
+            }
+            updateAllCarousels();
+        });
+
+        // 2. VERTICAL PORTFOLIO VIDEO POPUP MODAL WITH FULL SOUND
         function openVideoModal(videoSrc, title) {
-            // Mute carousel while vertical modal is open
-            slides.forEach(s => s.querySelector('video').muted = true);
+            // Mute top carousels while popup video plays
+            document.querySelectorAll('.slide-16x9 video, .slide-9x16 video').forEach(v => v.muted = true);
 
             const overlay = document.getElementById('popupOverlay');
             const area = document.getElementById('popupMediaArea');
@@ -606,6 +656,12 @@
             document.getElementById('popupPlayBtn').innerText = "⏸ Pause";
             ctrls.style.display = "flex";
             overlay.style.display = "flex";
+
+            const modalVid = document.getElementById('activeModalVid');
+            if (modalVid) {
+                modalVid.muted = false;
+                modalVid.play().catch(() => {});
+            }
         }
 
         function togglePopupPlay() {
@@ -647,7 +703,7 @@
         function forceClosePopup() {
             document.getElementById('popupMediaArea').innerHTML = '';
             document.getElementById('popupOverlay').style.display = 'none';
-            updateCenterVideo();
+            updateAllCarousels();
         }
 
         // 4. 3D PHONE TILT EFFECT
