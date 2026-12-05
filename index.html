@@ -90,6 +90,16 @@
             display: block;
             background: #000;
         }
+        /* 9:16 VERTICAL SLIDES INSIDE CAROUSEL */
+        .carousel-slide.vertical-slide {
+            flex: 0 0 230px;
+            max-width: 230px;
+        }
+        .carousel-slide.vertical-slide video {
+            aspect-ratio: 9/16;
+            height: 360px;
+            object-fit: cover;
+        }
         .slide-title { padding: 10px 14px; background: #0f172a; font-size: 13px; font-weight: 700; color: #f8fafc; text-align: center; }
         @media (min-width: 768px) {
             .video-carousel { padding: 12px 26%; }
@@ -224,7 +234,7 @@
             <h2 class="section-title">Featured Widescreen Showreel (16:9)</h2>
             <p class="section-desc">Swipe left or right — the center video plays with active audio automatically</p>
             <div class="sound-control-bar">
-                <button id="enableAudioBtn" class="btn btn-call" onclick="unlockCarouselAudio()">🔊 Tap Once to Enable Auto-Sound</button>
+                <button id="enableAudioBtn" class="btn btn-call" onclick="toggleCarouselAudio()">🔊 Tap to Enable Sound</button>
             </div>
         </div>
 
@@ -235,22 +245,22 @@
                 <div class="slide-title">1. Client Raw Clips to Commercial Edit</div>
             </div>
 
-            <!-- VIDEO 2 OF 6 -->
-            <div class="carousel-slide">
+            <!-- VIDEO 2 OF 6 (9:16 VERTICAL) -->
+            <div class="carousel-slide vertical-slide">
                 <video src="slide1.mp4" autoplay loop muted playsinline></video>
-                <div class="slide-title">2. Brand Commercial Showcase</div>
+                <div class="slide-title">2. AI UGC Vertical Reel #1</div>
             </div>
 
-            <!-- VIDEO 3 OF 6 -->
-            <div class="carousel-slide">
+            <!-- VIDEO 3 OF 6 (9:16 VERTICAL) -->
+            <div class="carousel-slide vertical-slide">
                 <video src="slide2.mp4" autoplay loop muted playsinline></video>
-                <div class="slide-title">3. Real Estate & Property Promo</div>
+                <div class="slide-title">3. AI UGC Vertical Reel #2</div>
             </div>
 
-            <!-- VIDEO 4 OF 6 -->
-            <div class="carousel-slide">
+            <!-- VIDEO 4 OF 6 (9:16 VERTICAL) -->
+            <div class="carousel-slide vertical-slide">
                 <video src="slide3.mp4" autoplay loop muted playsinline></video>
-                <div class="slide-title">4. High-Retention YouTube Edit</div>
+                <div class="slide-title">4. AI UGC Vertical Reel #3</div>
             </div>
 
             <!-- VIDEO 5 OF 6 -->
@@ -522,19 +532,30 @@
         let selectedStars = 5;
         let audioUnlocked = false;
 
-        // 1. CENTER-FOCUS 16:9 CAROUSEL LOGIC
+// 1. CENTER-FOCUS CAROUSEL LOGIC (WITH SOUND ON/OFF TOGGLE & AUTO-MUTE)
         const carousel = document.getElementById('topVideoCarousel');
         const slides = document.querySelectorAll('.carousel-slide');
 
-        function unlockCarouselAudio() {
-            audioUnlocked = true;
-            document.getElementById('enableAudioBtn').style.display = 'none';
+        function toggleCarouselAudio() {
+            audioUnlocked = !audioUnlocked;
+            const btn = document.getElementById('enableAudioBtn');
+            if (audioUnlocked) {
+                btn.innerText = "🔇 Mute Sound";
+                btn.style.background = "linear-gradient(135deg, #ef4444, #dc2626)";
+                btn.style.color = "#fff";
+            } else {
+                btn.innerText = "🔊 Tap to Enable Sound";
+                btn.style.background = "linear-gradient(135deg, #38bdf8, #0284c7)";
+                btn.style.color = "#050811";
+            }
             updateCenterVideo();
         }
 
         function updateCenterVideo() {
             if (!carousel) return;
-            const carouselCenter = carousel.getBoundingClientRect().left + carousel.offsetWidth / 2;
+            const cRect = carousel.getBoundingClientRect();
+            const isCarouselVisible = (cRect.bottom > 50 && cRect.top < window.innerHeight - 50);
+            const carouselCenter = cRect.left + carousel.offsetWidth / 2;
 
             slides.forEach(slide => {
                 const rect = slide.getBoundingClientRect();
@@ -542,7 +563,7 @@
                 const distance = Math.abs(carouselCenter - slideCenter);
                 const video = slide.querySelector('video');
 
-                if (distance < rect.width * 0.42) {
+                if (distance < rect.width * 0.45 && isCarouselVisible) {
                     slide.classList.add('active-slide');
                     video.play().catch(() => {});
                     video.muted = !audioUnlocked;
@@ -557,7 +578,13 @@
             carousel.addEventListener('scroll', () => {
                 window.requestAnimationFrame(updateCenterVideo);
             });
+            window.addEventListener('scroll', () => {
+                window.requestAnimationFrame(updateCenterVideo);
+            });
             window.addEventListener('load', () => {
+                updateCenterVideo();
+            });
+        }
                 if (slides.length > 1) {
                     carousel.scrollLeft = slides[1].offsetLeft - (carousel.offsetWidth - slides[1].offsetWidth) / 2;
                 }
