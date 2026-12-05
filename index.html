@@ -294,7 +294,7 @@
             </div>
             <!-- 16:9 VIDEO 3 -->
             <div class="slide-16x9">
-                <video src="slide5.mp4" autoplay loop muted playsinline></video>
+                <video src="wide3.mp4" autoplay loop muted playsinline></video>
             </div>
         </div>
 
@@ -578,7 +578,7 @@
         let selectedStars = 5;
         let audioUnlocked = false;
 
-        // 1. DUAL CAROUSELS (16:9 AND 9:16) CENTER-FOCUS + AUTO-MUTE ON VERTICAL SCROLL
+        // 1. DUAL CAROUSELS (SINGLE ACTIVE AUDIO AT A TIME)
         const c16 = document.getElementById('carousel16x9');
         const slides16 = document.querySelectorAll('.slide-16x9');
         const c9 = document.getElementById('carousel9x16');
@@ -599,34 +599,55 @@
             updateAllCarousels();
         }
 
-        function processCarousel(container, slideList) {
-            if (!container) return;
-            const cRect = container.getBoundingClientRect();
-            // Check if this specific carousel is currently visible in the viewport
-            const isVisible = (cRect.bottom > 80 && cRect.top < window.innerHeight - 80);
-            const centerLine = cRect.left + container.offsetWidth / 2;
-
-            slideList.forEach(slide => {
-                const rect = slide.getBoundingClientRect();
-                const slideCenter = rect.left + rect.width / 2;
-                const dist = Math.abs(centerLine - slideCenter);
-                const video = slide.querySelector('video');
-
-                video.play().catch(() => {});
-
-                if (dist < rect.width * 0.45) {
-                    slide.classList.add('active-slide');
-                    video.muted = !(audioUnlocked && isVisible);
-                } else {
-                    slide.classList.remove('active-slide');
-                    video.muted = true;
-                }
-            });
-        }
-
         function updateAllCarousels() {
-            processCarousel(c16, slides16);
-            processCarousel(c9, slides9);
+            const screenMidY = window.innerHeight / 2;
+            let activeContainer = null;
+
+            // Pehle check karein ki 16:9 aur 9:16 mein se kaunsa carousel screen ke center mein hai
+            if (c16 && c9) {
+                const r16 = c16.getBoundingClientRect();
+                const r9 = c9.getBoundingClientRect();
+                const vis16 = (r16.bottom > 80 && r16.top < window.innerHeight - 80);
+                const vis9 = (r9.bottom > 80 && r9.top < window.innerHeight - 80);
+
+                if (vis16 && vis9) {
+                    const dist16 = Math.abs((r16.top + r16.height / 2) - screenMidY);
+                    const dist9 = Math.abs((r9.top + r9.height / 2) - screenMidY);
+                    activeContainer = (dist16 <= dist9) ? c16 : c9;
+                } else if (vis16) {
+                    activeContainer = c16;
+                } else if (vis9) {
+                    activeContainer = c9;
+                }
+            }
+
+            // Har carousel ke slides update karein — sirf activeContainer ke center video ki voice aayegi
+            [
+                { container: c16, list: slides16 },
+                { container: c9, list: slides9 }
+            ].forEach(group => {
+                if (!group.container) return;
+                const cRect = group.container.getBoundingClientRect();
+                const centerLine = cRect.left + group.container.offsetWidth / 2;
+                const isMainRow = (group.container === activeContainer);
+
+                group.list.forEach(slide => {
+                    const rect = slide.getBoundingClientRect();
+                    const slideCenter = rect.left + rect.width / 2;
+                    const dist = Math.abs(centerLine - slideCenter);
+                    const video = slide.querySelector('video');
+
+                    video.play().catch(() => {});
+
+                    if (dist < rect.width * 0.45) {
+                        slide.classList.add('active-slide');
+                        video.muted = !(audioUnlocked && isMainRow);
+                    } else {
+                        slide.classList.remove('active-slide');
+                        video.muted = true;
+                    }
+                });
+            });
         }
 
         if (c16) c16.addEventListener('scroll', () => window.requestAnimationFrame(updateAllCarousels));
@@ -641,7 +662,6 @@
             }
             updateAllCarousels();
         });
-
         // 2. VERTICAL PORTFOLIO VIDEO POPUP MODAL WITH FULL SOUND
         function openVideoModal(videoSrc, title) {
             // Mute top carousels while popup video plays
